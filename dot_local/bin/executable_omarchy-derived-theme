@@ -1,0 +1,9 @@
+#!/bin/bash
+set -eu
+export OMARCHY_PATH="$HOME/.local/share/omarchy-derived/current"
+export PATH="$OMARCHY_PATH/bin:$PATH"
+case ${1:-} in
+  --list) exec omarchy-theme-list --folders ;;
+  '') exec omarchy-shell shell toggle omarchy.menu '{"menu":"theme"}' ;;
+  *) exec omarchy-theme-set "$1" ;;
+esac

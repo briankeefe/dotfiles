@@ -1,0 +1,12 @@
+[browser]
+background_opacity = 0.96
+always_show_tab_bar = false
+show_preview = false
+show_type_column = false
+list_icon_size = 20
+sidebar_width = 180
+show_parent_button = false
+show_new_folder_button = false
+show_sort_button = false
+show_view_switch = false
+operations_button = "busy"

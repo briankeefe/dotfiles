@@ -19,13 +19,22 @@ macos
 .config/aerospace/**
 {{ end -}}
 
+{{ if ne .machine "arch" -}}
+.config/luciole/**
+.local/share/dbus-1/services/org.freedesktop.FileManager1.service
+{{ end -}}
+{{ if or (ne .chezmoi.os "linux") (ne .chezmoi.osRelease.id "arch") -}}
+.config/omarchy/**
+.config/fuzzel/**
+.config/xdg-desktop-portal/hyprland-portals.conf
+.local/share/omarchy-derived/**
+.local/bin/omarchy-derived-*
+{{ end -}}
 {{ if ne .chezmoi.os "linux" -}}
 .config/hypr/**
-.local/share/omarchy-derived/upstream/shell/plugins/bar/widgets/Workspaces.qml
 {{ else if ne .chezmoi.osRelease.id "arch" -}}
 .config/hypr/hyprland.lua
 .config/hypr/focus-workspace.lua
-.local/share/omarchy-derived/upstream/shell/plugins/bar/widgets/Workspaces.qml
 .config/hypr/quit-application.lua
 .config/hypr/hypridle.conf
 .config/hypr/hyprlock.conf

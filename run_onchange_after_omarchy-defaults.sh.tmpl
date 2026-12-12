@@ -1,0 +1,10 @@
+{{- if and (eq .chezmoi.os "linux") (eq .machine "arch") -}}
+#!/bin/sh
+set -eu
+if command -v luciole >/dev/null; then
+    xdg-mime default dev.noctalia.luciole.desktop inode/directory
+fi
+if command -v zen-browser >/dev/null; then
+    xdg-mime default zen.desktop text/html x-scheme-handler/http x-scheme-handler/https
+fi
+{{ end -}}

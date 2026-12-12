@@ -1,0 +1,139 @@
+--- a/default/hypr/monitor-workspaces.lua
++++ b/default/hypr/monitor-workspaces.lua
+@@ -221,6 +221,12 @@
+ function M.identities()
+   return identities_of(connected())
+ end
++
++-- Keep physical display settings without renumbering shared workspaces.
++if not _G.omarchy_per_monitor_workspaces then
++  o.workspaces = { identities = M.identities }
++  return o.workspaces
++end
+ 
+ local function free_block()
+   local taken = {}
+--- a/shell/plugins/menu/Menu.qml
++++ b/shell/plugins/menu/Menu.qml
+@@ -101,3 +101,4 @@
+   property string filterText: ""
++  property bool escapeClearsFilter: true
+   // Resets of filterText reach the search line; its edits come back through setFilter.
+   onFilterTextChanged: if (filterInput.text !== filterText) filterInput.text = filterText
+@@ -1548,4 +1549,4 @@
+           } else if (event.key === Qt.Key_Escape) {
+-            if (root.filterText) root.setFilter("")
++            if (root.escapeClearsFilter && root.filterText) root.setFilter("")
+             else root.cancel()
+             event.accepted = true
+--- a/shell/Ui/OverlayWindow.qml
++++ b/shell/Ui/OverlayWindow.qml
+@@ -97,4 +97,6 @@
+   onStrictReadyChanged: {
+-    if (strictReady) focusConfirmed = true
++    if (strictReady) Qt.callLater(function() {
++      if (window.strictReady) window.focusConfirmed = true
++    })
+     syncRevealFallback()
+   }
+--- a/bin/omarchy-menu-emoji-insert
++++ b/bin/omarchy-menu-emoji-insert
+@@ -6,15 +6,7 @@
+ # omarchy:hidden=true
+ 
+-emoji="${1:-}"
+-copy_pid=""
+-
+-[[ -n $emoji ]] || exit
+-
+-printf '%s' "$emoji" | wl-copy --type text/plain --sensitive --foreground &
+-copy_pid=$!
++[[ -n ${1:-} ]] || exit 0
+ 
++# Type after the picker closes without replacing the clipboard.
+ sleep 0.15
+-wtype -M shift -k Insert -m shift 2>/dev/null || true
+-sleep 0.2
+-
+-kill "$copy_pid" 2>/dev/null || true
++exec wtype -- "$1"
+--- a/bin/omarchy-theme-set
++++ b/bin/omarchy-theme-set
+@@ -501,3 +501,3 @@
+ # Generate dynamic configs
+-omarchy-theme-set-templates
++omarchy-theme-set-templates || exit 1
+ 
+@@ -533,5 +533,2 @@
+   [[ $OMARCHY_THEME_SKIP_BACKGROUND == "1" ]] || set_theme_background_link || true
+-  # The app retints don't run headless, but the first login should already
+-  # show Omarchy's app icons in the theme's colors.
+-  omarchy-theme-set-icons || true
+ elif [[ $OMARCHY_THEME_SKIP_BACKGROUND == "1" ]]; then
+@@ -548,34 +545,4 @@
+-# What the user is looking at: the terminals and the programs drawn inside
+-# them, Omarchy's app icons in the dock, plus the window borders when no intro
+-# is playing. These run as soon as the theme is in place, alongside the
+-# wallpaper and bar transition, so the dock's icons fade with the palette.
+-visible_theme_commands=(
+-  omarchy-theme-set-icons
+-  omarchy-restart-terminal
+-  omarchy-theme-set-foot
+-  omarchy-theme-set-tmux
+-  omarchy-restart-btop
+-  omarchy-restart-opencode
+-  omarchy-restart-helix
+-  omarchy-theme-set-hunk
+-)
+-
+-# Configs other apps read on their next refresh or launch: GTK, the browser
+-# policy, the boot splash and login screen, editors, agents and the keyboard
+-# backlight. Nothing on screen waits for these.
+-other_theme_commands=(
+-  omarchy-theme-set-gnome
+-  omarchy-theme-set-qt
+-  omarchy-theme-set-pi
+-  omarchy-theme-set-claude
+-  omarchy-theme-set-hermes
+-  omarchy-theme-set-t3code
+-  omarchy-theme-set-herdr-app
+-  omarchy-theme-set-browser
+-  omarchy-theme-set-splash
+-  omarchy-theme-set-vscode
+-  omarchy-theme-set-obsidian
+-  omarchy-theme-set-keyboard
+-  omarchy-theme-set-fcitx5
+-)
++# Only the shell, Hyprland and the user's theme hooks own desktop colors.
++visible_theme_commands=()
++other_theme_commands=()
+ 
+@@ -654,6 +621,3 @@
+     apply_other_theme_commands detached </dev/null >/dev/null 2>/dev/null 9>&- &
+   fi
+-
+-  # Mirror the theme to herdr machines. SSH can take a while, so this never holds up the theme change.
+-  setsid omarchy-theme-set-herdr-machines >>"$HOME/.local/state/omarchy/theme-set-herdr-machines.log" 2>&1 </dev/null &
+ fi
+--- a/bin/omarchy-display-text-size
++++ b/bin/omarchy-display-text-size
+@@ -214,6 +214,4 @@
+   reset | default)
+     reset_base_size
+-    gsettings reset "$GKEY_SCHEMA" "$GKEY_NAME" 2>/dev/null || true
+-    set_terminal_size "$TERM_DEFAULT_PT"
+     exit 0
+     ;;
+@@ -229,12 +227,2 @@
+ # Shell side: base-size in px (the omarchy shell's rem root).
+ set_base_size "$size"
+-
+-# GTK side: multiplier anchored so 12px == 1.0, quantized so the interface
+-# font renders at a whole point size. Raw ratios yield fractional point sizes,
+-# which GTK4 menus clip at the ascenders on scale-1 monitors.
+-factor="$(awk -v s="$size" -v b="$SHELL_DEFAULT_PX" -v f="$(gtk_font_pt)" \
+-  'BEGIN { printf "%.4f", int(f * s / b + 0.5) / f }')"
+-set_factor "$factor"
+-
+-# Terminal side: point size anchored so 12px == 9pt.
+-set_terminal_size "$(term_pt_for "$size")"

@@ -1,10 +1,12 @@
 -- Omarchy-derived Hyprland session. KDE/Plasma configuration remains separate.
 local home = os.getenv("HOME")
-local omarchy_path = home .. "/.local/share/omarchy-derived/upstream"
+local omarchy_path = home .. "/.local/share/omarchy-derived/current"
 package.path = home .. "/.local/state/?.lua;" .. home .. "/.config/?.lua;" .. omarchy_path .. "/?.lua;" .. package.path
 
+require("default.hypr.paths").omarchy_path = omarchy_path
 require("default.hypr.helpers")
 require("default.hypr.envs")
+hl.env("QT_QPA_PLATFORMTHEME", "gtk3")
 require("default.hypr.looknfeel")
 require("default.hypr.input")
 require("default.hypr.windows")
@@ -43,14 +45,14 @@ hl.monitor({ output = "DP-2", mode = "preferred", position = "0x0", scale = 1 })
 hl.monitor({ output = "DP-3", mode = "2560x1440@170", position = "1920x0", scale = 1.25 })
 hl.monitor({ output = "HDMI-A-1", mode = "preferred", position = "3968x-498", scale = 1.25, transform = 3 })
 {{- end }}
-hl.env("OMARCHY_PATH", omarchy_path)
-hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
-hl.env("XDG_SESSION_DESKTOP", "Hyprland")
+require("default.hypr.monitor-workspaces")
+require("default.hypr.monitor-settings")
+require("default.hypr.require_optional").module("omarchy.toggles.hypr.bar-glassy")
 
 hl.on("hyprland.start", function()
   hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP")
   hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP")
-  hl.exec_cmd("env OMARCHY_PATH=" .. o.shell_quote(omarchy_path) .. " PATH=" .. o.shell_quote(omarchy_path .. "/bin:" .. (os.getenv("PATH") or "/usr/bin")) .. " quickshell -p " .. o.shell_quote(omarchy_path .. "/shell"))
+  hl.exec_cmd("quickshell -p " .. o.shell_quote(omarchy_path .. "/shell"))
   hl.exec_cmd("hypridle")
   hl.exec_cmd("udiskie --automount --no-notify --no-tray")
 end)
@@ -59,21 +61,37 @@ end)
 o.bind("SUPER + RETURN", "Terminal", "uwsm app -- ghostty")
 o.bind("SUPER + SPACE", "Applications", "fuzzel")
 o.bind("SUPER + ALT + SPACE", "Applications", "fuzzel")
-o.bind("SUPER + T", "Theme switcher", "export OMARCHY_PATH=" .. o.shell_quote(omarchy_path) .. " PATH=" .. o.shell_quote(omarchy_path .. "/bin") .. ":\"$PATH\"; theme=$(omarchy-theme-switcher); [[ -n $theme ]] && omarchy-theme-set \"$theme\"")
+o.bind("SUPER + T", "Theme switcher", { menu = "theme" })
+{{- if eq .machine "arch" }}
+o.bind("SUPER + E", "Files", "uwsm app -- luciole")
+o.bind("SUPER + Z", "Browser", "uwsm app -- zen-browser")
+{{- else }}
 o.bind("SUPER + E", "Files", "uwsm app -- dolphin")
 o.bind("SUPER + B", "Browser", "uwsm app -- google-chrome-stable")
+{{- end }}
 o.bind("SUPER + D", "Discord", "uwsm app -- discord")
 o.bind("SUPER + ESCAPE", "System menu", home .. "/.local/bin/omarchy-derived-system-menu")
 o.bind("SUPER + PRINT", "Screenshot display", home .. "/.local/bin/omarchy-derived-screenshot --display")
-o.bind("SUPER + CTRL + E", "Emojis", "quickshell ipc -p " .. o.shell_quote(omarchy_path .. "/shell") .. " call shell toggle omarchy.emojis '{}'")
-o.bind("SUPER + CTRL + A", "Audio panel", "quickshell ipc -p " .. o.shell_quote(omarchy_path .. "/shell") .. " call shell toggle omarchy.audio '{}'")
-o.bind("SUPER + CTRL + B", "Bluetooth panel", "quickshell ipc -p " .. o.shell_quote(omarchy_path .. "/shell") .. " call shell toggle omarchy.bluetooth '{}'")
-o.bind("SUPER + CTRL + W", "Network panel", "quickshell ipc -p " .. o.shell_quote(omarchy_path .. "/shell") .. " call shell toggle omarchy.network '{}'")
-o.bind("SUPER + CTRL + P", "Power panel", "quickshell ipc -p " .. o.shell_quote(omarchy_path .. "/shell") .. " call shell toggle omarchy.power '{}'")
+o.bind("SUPER + CTRL + E", "Emojis", { panel = "omarchy.emojis" })
+o.bind("SUPER + CTRL + A", "Audio panel", { panel = "omarchy.audio" })
+o.bind("SUPER + CTRL + B", "Bluetooth panel", { panel = "omarchy.bluetooth" })
+o.bind("SUPER + CTRL + W", "Network panel", { panel = "omarchy.network" })
+o.bind("SUPER + CTRL + P", "Power panel", { panel = "omarchy.power" })
+o.bind("SUPER + CTRL + M", "Display panel", { panel = "omarchy.monitor" })
+o.bind("SUPER + CTRL + V", "Clipboard history", { panel = "omarchy.clipboard" })
 o.bind("SUPER + SLASH", "Keybindings", home .. "/.local/bin/omarchy-derived-keybindings")
 o.bind("SUPER + L", "Lock", "hyprlock")
 
+-- Notifications.
+o.bind("SUPER + comma", "Act on latest notification", { ipc = "notifications.act" })
+o.bind("SUPER + CTRL + comma", "Navigate notifications", { ipc = "notifications.keyboard" })
+o.bind("SUPER + ALT + comma", "Dismiss latest notification", { ipc = "notifications.dismissOne" })
+o.bind("SUPER + SHIFT + comma", "Dismiss all notifications", { ipc = "notifications.dismissAll" })
+o.bind("SUPER + SHIFT + ALT + comma", "Notification history", { ipc = "notifications.showHistory" })
+o.bind("SUPER + CTRL + ALT + comma", "Toggle Do Not Disturb", { ipc = "notifications.toggleDnd" })
+
 -- Window management.
+o.bind("SUPER + BACKSPACE", "Toggle window transparency", "omarchy-hyprland-window-transparency-toggle")
 o.bind("SUPER + Q", "Quit application", require("hypr.quit-application"), { release = true })
 o.bind("SUPER + W", "Close window", hl.dsp.window.close())
 o.bind("SUPER + F", "Fullscreen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
@@ -152,3 +170,6 @@ o.bind("XF86AudioNext", "Next track", "playerctl next", { locked = true })
 o.bind("XF86AudioPrev", "Previous track", "playerctl previous", { locked = true })
 o.bind("XF86MonBrightnessUp", "Brightness up", "brightnessctl set 5%+", { repeating = true, locked = true })
 o.bind("XF86MonBrightnessDown", "Brightness down", "brightnessctl set 5%-", { repeating = true, locked = true })
+
+-- Sportsdeck owns this optional local module.
+require("default.hypr.require_optional").module("hypr.sportsdeck")

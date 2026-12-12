@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Build a fresh desktop tree. Never switch the running session or run Omarchy migrations.
+set -euo pipefail
+version=4.6.1
+commit=9cf54d3968224fa84cb3e8e8c326b62a0f6f4a6c
+base="$HOME/.local/share/omarchy-derived"
+repo="$base/releases/$version"
+if [[ ! -d $repo ]]; then
+  git clone -q --depth=1 --single-branch --branch "v$version" --no-checkout https://github.com/omacom/omarchy.git "$repo"
+fi
+[[ $(git -C "$repo" rev-parse HEAD) == "$commit" ]] || { echo "Unexpected Omarchy v$version commit" >&2; exit 1; }
+
+desktop=$(mktemp -d "$base/desktop-$version.XXXXXXXX")
+trap 'rm -rf -- "$desktop"' ERR
+git -C "$repo" archive "$commit" bin config default shell themes icons icon.png logo.svg LICENSE | tar -xC "$desktop"
+patch --batch --fuzz=0 --forward --silent -d "$desktop" -p1 <"$base/desktop.patch" >&2
+install -m644 "$base/Workspaces.qml" "$desktop/shell/plugins/bar/widgets/Workspaces.qml"
+trap - ERR
+printf '%s\n' "$desktop"

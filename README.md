@@ -273,31 +273,43 @@ gh auth login
 gh auth setup-git
 chezmoi init https://github.com/briankeefe/dotfiles.git
 chezmoi diff
-chezmoi apply
+# For the Arch desktop, install the dependencies below before applying.
 ```
 
-The Omarchy-derived session uses Lua configuration and requires Hyprland 0.56
-or newer. Install its runtime packages and upstream shell before applying.
-Use a full Arch upgrade; installing new packages against an old system is an
-unsupported partial upgrade.
+The Arch session uses the Omarchy 4.6.1 desktop on Hyprland 0.57.2, not the
+distribution installer or its migrations. Install Luciole (`luciole`) and Zen
+(`zen-browser-bin`) separately on the desktop. Back up existing configuration
+and do the first setup outside Hyprland.
 
 ```sh
 sudo pacman -Syu --needed chezmoi hyprland hypridle hyprlock quickshell uwsm \
-  fuzzel udiskie grim slurp wl-clipboard brightnessctl playerctl dolphin \
-  ghostty discord ttf-fantasque-nerd
-mkdir -p ~/.local/share/omarchy-derived
-git clone https://github.com/basecamp/omarchy.git \
-  ~/.local/share/omarchy-derived/upstream
-git -C ~/.local/share/omarchy-derived/upstream checkout \
-  83881e979b35468c3e7d60b171e319ede61a88fd
+  fuzzel udiskie grim slurp wl-clipboard brightnessctl playerctl ghostty \
+  discord ttf-fantasque-nerd git patch socat jq imagemagick lua python wtype \
+  libnotify xdg-desktop-portal-hyprland xdg-desktop-portal-gtk xdg-desktop-portal-kde
+chezmoi apply
+desktop=$(~/.local/bin/omarchy-derived-stage) &&
+  ln -sT "$desktop" ~/.local/share/omarchy-derived/current
+
+# First setup only: use the personal theme, then generate Fuzzel colors.
+export OMARCHY_PATH="$HOME/.local/share/omarchy-derived/current"
+OMARCHY_THEME_HEADLESS=1 ~/.local/bin/omarchy-derived-theme rosette-glacial-blue
+PATH="$OMARCHY_PATH/bin:$PATH" ~/.config/omarchy/hooks/theme-set.d/fuzzel
 ```
 
 Set `machine = "archkde"` in `~/.config/chezmoi/chezmoi.toml` for the laptop's
 2880×1920 display scaling. KDE and its Plasma session remain installed; select
 the **Hyprland (uwsm-managed)** session from the display manager when needed.
-Back up an existing `~/.config/hypr` before applying. Verify the rendered
-configuration with `Hyprland --verify-config -c ~/.config/hypr/hyprland.lua`;
-parser success is not proof that the graphical shell works on first login.
+Verify the rendered configuration with `Hyprland --verify-config -c
+~/.config/hypr/hyprland.lua`. Check Super+/ (keybindings), Super+T (themes),
+Super+Ctrl+M (displays), Super+Ctrl+V (clipboard) and Super+Ctrl+, (notifications)
+in the session. Workspace numbers stay shared. Hypridle handles sleep and display
+power; the shell's idle lock and dock are off.
+
+For a refresh, update the tag and commit in `omarchy-derived-stage`, review
+`desktop.patch` and the shared `Workspaces.qml`, and apply those files first.
+The stage command builds a separate directory and prints its path. Test that
+tree before replacing the `current` symlink outside the session. Keep the prior
+target for rollback. Never update the old customized `upstream` tree in place.
 
 Default Arch-safe machine data is included so first apply does not stop on
 missing template values. Override it when needed:

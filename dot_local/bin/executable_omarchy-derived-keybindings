@@ -13,7 +13,7 @@ def menu_options(formatted, bindings):
 
 
 def main():
-    shell_root = Path.home() / ".local/share/omarchy-derived/upstream"
+    shell_root = Path.home() / ".local/share/omarchy-derived/current"
     environment = dict(os.environ, OMARCHY_PATH=str(shell_root))
     environment["PATH"] = str(shell_root / "bin") + os.pathsep + os.environ.get("PATH", "/usr/bin")
     try:
