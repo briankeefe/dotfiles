@@ -149,16 +149,18 @@ case "$actual" in
   *) echo 'Shared skills not installed: clone/verify the agent-skills repo first.' ;;
 esac
 
-# Personal skills use their non-overwriting installer and remain opt-in.
-personal_skills="$CODE_DIR/skills"
-actual=$(git -C "$personal_skills" remote get-url origin 2>/dev/null || true)
-case "$actual" in
-  https://github.com/briankeefe/skills|https://github.com/briankeefe/skills.git|git@github.com:briankeefe/skills.git)
-    if [ -f "$personal_skills/install.sh" ] && ask 'Install personal OMP skills using the briankeefe/skills installer?'; then
-      sh "$personal_skills/install.sh"
-    fi ;;
-  *) echo 'Personal skills not installed: clone/verify the briankeefe/skills repo first.' ;;
-esac
+# Personal skills use their non-overwriting installers and remain opt-in.
+for repo in skills execute; do
+  personal="$CODE_DIR/$repo"
+  actual=$(git -C "$personal" remote get-url origin 2>/dev/null || true)
+  case "$actual" in
+    "https://github.com/briankeefe/$repo"|"https://github.com/briankeefe/$repo.git"|"git@github.com:briankeefe/$repo.git")
+      if [ -f "$personal/install.sh" ] && ask "Install personal OMP skills using the briankeefe/$repo installer?"; then
+        sh "$personal/install.sh"
+      fi ;;
+    *) echo "Personal skills not installed: clone/verify the briankeefe/$repo repo first." ;;
+  esac
+done
 printf '%s\n' 'Run the doctor again from your new shell after logging in to providers.' \
   'Install Node/Python/Java versions from each repo declaration, not a global latest default.' \
   'Keep Homebrew shellenv in ~/.zprofile; existing files were not changed automatically.'

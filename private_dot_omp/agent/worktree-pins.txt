@@ -1,0 +1,2 @@
+# Worktree path fragments that `execute clean worktrees` must never remove.
+2743  # ENG-2743, pinned until Brian releases it

@@ -61,7 +61,7 @@ For implementation, use `--permission-mode auto` so the unattended one-shot can 
 
 # Execute workflow ownership
 
-`skill://execute` and its references in the separate `briankeefe/skills` repository are the single source for the execute pipeline, including approach discussions, implementation, acceptance verification and PR readiness. Dotfiles owns the command shim, machine configuration, personal authorization rules and project-specific runbooks, not a second copy of the pipeline. Follow the installed skill rather than restating its stages or gates here.
+`skill://execute` and its references in the separate `briankeefe/execute` repository are the single source for the execute pipeline, including approach discussions, implementation, acceptance verification and PR readiness. Dotfiles owns the command shim, machine configuration, personal authorization rules and project-specific runbooks, not a second copy of the pipeline. Follow the installed skill rather than restating its stages or gates here.
 
 # Browser verification without focus stealing
 

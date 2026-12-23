@@ -10,6 +10,10 @@
   role only.
 - Direct Anthropic and OpenAI accounts stay signed out.
 
+## Writing voice
+
+- `skill://brian-voice` for PR bodies, review comments and anything sent as Brian.
+
 ## Paths
 
 - Code root for `execute clean worktrees`: `/Users/brian/code`.

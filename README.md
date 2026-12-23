@@ -72,6 +72,8 @@ To install without running the rest of bootstrap:
 ```sh
 gh repo clone briankeefe/skills ~/code/skills
 sh ~/code/skills/install.sh
+gh repo clone briankeefe/execute ~/code/execute
+sh ~/code/execute/install.sh
 ```
 
 The installer links skills into `~/.omp/agent/skills` without overwriting unrelated
@@ -81,6 +83,8 @@ manage or remove those links. To update an existing clone and install any new sk
 ```sh
 git -C ~/code/skills pull --ff-only
 sh ~/code/skills/install.sh
+git -C ~/code/execute pull --ff-only
+sh ~/code/execute/install.sh
 bun ~/code/dotfiles/macos/doctor.ts --offline
 ```
 
@@ -395,7 +399,7 @@ private_dot_omp/agent/AGENTS.md          # personal rules and workflow ownership
 private_dot_omp/plugins/                  # plugin manifest
 ```
 
-The execute pipeline lives only in [briankeefe/skills](https://github.com/briankeefe/skills).
+The execute pipeline lives only in [briankeefe/execute](https://github.com/briankeefe/execute).
 Install it with that repository's `install.sh`; `~/.omp/agent/skills/execute` links to its source.
 Dotfiles supplies the command router, personal safeguards and project/machine runbooks.
 Do not copy the pipeline's stages, approach format or acceptance gates into dotfiles.
