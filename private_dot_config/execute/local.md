@@ -1,4 +1,4 @@
-# Local settings for `skill://execute`
+# Local settings for the `execute` skill
 
 ## Models
 
@@ -9,10 +9,12 @@
   T3 `delegate_task` `target.model`, or the omp `task` agent's configured model). Approved for this
   role only.
 - Direct Anthropic and OpenAI accounts stay signed out.
+- Native subagents aren't Foreman workers.
 
 ## Writing voice
 
-- `skill://brian-voice` for PR bodies, review comments and anything sent as Brian.
+- The `brian-voice` skill (`~/code/skills/skills/brian-voice/SKILL.md`) for PR bodies, review
+  comments and anything sent as Brian.
 
 ## Paths
 
