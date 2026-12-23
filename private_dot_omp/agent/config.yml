@@ -4,7 +4,7 @@ theme:
 setupVersion: 3
 modelRoles:
   smol: openai-codex/gpt-6-luna:minimal
-  advisor: openai-codex/gpt-6.1-sol:medium
+  advisor: amazon-bedrock/us.anthropic.claude-sonnet-5-5:medium
   default: openai-codex/gpt-6.1-sol:medium
 disabledProviders:
   - anthropic
