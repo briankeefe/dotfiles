@@ -2,8 +2,9 @@
 
 ## Models
 
-- Planning consultation: Claude Opus 5.5 on Bedrock (T3: `omp` provider; vanilla Claude Code:
-  `--model opus`, configured in `~/.claude/settings.json`, after `aws sso login --profile kubera`).
+- Planning consultation: Claude Sonnet 5.5 on Bedrock (T3: `omp` provider; vanilla Claude Code:
+  `--model sonnet`, configured in `~/.claude/settings.json`, after `aws sso login --profile kubera`).
+- Reviews, second opinions and delegated work use Sonnet. Use Opus only when Brian asks for it.
 - Sanity check reviewer: Claude Sonnet 5.6 (`amazon-bedrock/us.anthropic.claude-sonnet-5-6`;
   T3 `delegate_task` `target.model`, or the omp `task` agent's configured model). Approved for this
   role only.
